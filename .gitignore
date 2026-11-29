@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Amusant generated files
+amusant.zip
+*.stl
+*.glb
+.amusant/
