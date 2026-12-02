@@ -29,18 +29,14 @@ jobs:
 
       - name: Build App (Windows)
         if: matrix.os == 'windows-latest'
-        run: |
-          cd amusant
-          pyinstaller --noconfirm --onefile --noconsole --icon="assets\logo.ico" --name "amusant" --add-data "app.py;." --add-data "requirements.txt;." --add-data "start.bat;." --add-data "assets;assets" launcher.py
+        run: pyinstaller --noconfirm --onefile --noconsole --icon="amusant/assets/logo.ico" --name "amusant" --add-data "amusant;amusant" launcher.py
 
       - name: Build App (Mac/Linux)
         if: matrix.os != 'windows-latest'
-        run: |
-          cd amusant
-          pyinstaller --noconfirm --onefile --icon="assets/logo.png" --name "amusant" --add-data "app.py:." --add-data "requirements.txt:." --add-data "start.sh:." --add-data "assets:assets" launcher.py
+        run: pyinstaller --noconfirm --onefile --icon="amusant/assets/logo.png" --name "amusant" --add-data "amusant:amusant" launcher.py
 
       - name: Upload Executables
         uses: actions/upload-artifact@v4
         with:
           name: amusant-${{ matrix.os }}
-          path: amusant/dist/amusant*
+          path: dist/amusant*
