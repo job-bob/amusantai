@@ -283,7 +283,7 @@ if __name__ == "__main__":
         icon_path = str(APP_DIR / "assets" / "logo.ico") if sys.platform == "win32" else str(APP_DIR / "assets" / "logo.png")
         window = webview.create_window("amusant ✨", "http://127.0.0.1:7860", width=1280, height=900)
         webview.start(icon=icon_path)
-'''
+#'''
 
 REQUIREMENTS_TXT = "gradio>=5.0\ntorch>=2.1\nnumpy\nPillow\ntrimesh\nrembg\nonnxruntime\nPyMCubes\ndiffusers>=0.35\nhuggingface_hub\nreplicate\ngradio_client\nrequests\nomegaconf\npywebview\n"
 STYLE_CSS = ".amusant-hero { text-align: center; }"
