@@ -1,22 +1,39 @@
-name: Build Amusant Zip
+name: Build All Amusant Apps
+
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - name: Build the Zip
-        run: python build_amusant.py
-      - name: Upload Zip
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build the App (Windows)
+        if: matrix.os == 'windows-latest'
+        run: pyinstaller --noconfirm --onefile --noconsole --icon="assets\logo.ico" --name "amusant" launcher.py
+
+      - name: Build the App (Mac/Linux)
+        if: matrix.os != 'windows-latest'
+        run: pyinstaller --noconfirm --onefile --icon="assets/logo.png" --name "amusant" launcher.py
+
+      - name: Upload Executables
         uses: actions/upload-artifact@v4
         with:
-          name: amusant-app
-          path: amusant.zip
+          name: amusant-${{ matrix.os }}
+          path: dist/amusant*
