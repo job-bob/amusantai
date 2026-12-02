@@ -53,7 +53,7 @@ def _device():
 
 def _timestamp(): return time.strftime("%Y%m%d-%H%M%S") + f"-{int(time.time() * 1000) % 1000}"
 
-# FIXED: Used r""" instead of r''' to prevent syntax error
+
 _TORCHMCUBES_SHIM = r"""import numpy as np
 import torch
 try:
