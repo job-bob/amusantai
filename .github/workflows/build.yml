@@ -1,5 +1,5 @@
-# .github/workflows/build-windows-nuitka.yml
-name: Build Windows EXE with Nuitka
+# .github/workflows/build-windows-cxfreeze.yml
+name: Build Windows EXE with cx_Freeze
 
 on:
   push:
@@ -22,27 +22,21 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install nuitka
-          pip install -r requirements.txt
+          pip install cx_Freeze
+          pip install -r requirements.txt   # install your app's deps
 
       - name: Remove any .venv from the amusant folder
         run: |
           if (Test-Path amusant\.venv) { Remove-Item -Recurse -Force amusant\.venv }
         shell: pwsh
 
-      - name: Compile with Nuitka
-        run: |
-          python -m nuitka ^
-            --standalone ^
-            --onefile ^
-            --assume-yes-for-downloads ^
-            --windows-console-mode=force ^
-            --include-data-dir=amusant=amusant ^
-            --output-dir=build ^
-            launcher.py
+      - name: Build executable
+        run: python setup.py build_exe
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: amusant-windows-nuitka
-          path: build/launcher.exe
+          name: amusant-windows-cxfreeze
+          path: build/exe.*/   # cx_Freeze output folder
+          # Optionally zip the folder before upload:
+          # path: build/exe.*/*.zip
