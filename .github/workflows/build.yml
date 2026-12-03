@@ -1,4 +1,4 @@
-name: Build Windows EXE (Nuitka)
+name: Build EXE (Nuitka)
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-windows:
+  build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,21 +15,24 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install Nuitka and runtime deps
+      - name: Install Nuitka and deps
         run: |
           python -m pip install --upgrade pip
-          pip install nuitka gradio numpy Pillow requests torch
+          pip install nuitka
+          # add any packages launcher.py imports here, e.g.:
+          # pip install requests pyyaml
 
-      - name: Strip .venv so launcher.py can bootstrap on the user's machine
+      - name: Compile launcher.py
         shell: bash
-        run: rm -rf amusant/.venv
-
-      - name: Compile with Nuitka
         run: |
-          python -m nuitka --standalone --assume-yes-for-downloads `
-            --windows-console-mode=force `
-            --include-data-dir=amusant=amusant `
-            --output-dir=build `
+          DATA_FLAGS=()
+          for d in amusant assets data; do
+            [ -d "$d" ] && DATA_FLAGS+=("--include-data-dir=$d=$d")
+          done
+          python -m nuitka --standalone --assume-yes-for-downloads \
+            --windows-console-mode=force \
+            "${DATA_FLAGS[@]}" \
+            --output-dir=build \
             launcher.py
 
       - name: Upload artifact
