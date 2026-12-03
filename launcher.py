@@ -10,7 +10,7 @@ def main():
     
     # If running as a compiled .exe, extract bundled files
     if getattr(sys, 'frozen', False):
-        bundle_dir = Path(sys._MEIPASS)
+        bundle_dir = Path(__file__).resolve().parent
         bundled_app = bundle_dir / "amusant"
         if bundled_app.exists():
             for item in bundled_app.iterdir():
@@ -28,11 +28,11 @@ def main():
     start_script = app_dir / "start.bat" if system == "Windows" else (app_dir / "start.command" if system == "Darwin" else app_dir / "start.sh")
 
     if venv_python.exists() and app_py.exists():
-        # Setup is done, run silently in background (no terminal window)
+        # Setup is done, run silently in background
         kwargs = {} if system == "Windows" else {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
         subprocess.Popen([str(venv_python), str(app_py)], cwd=str(app_dir), **kwargs)
     elif start_script.exists():
-        # First run, show the terminal so they can see pip install progress
+        # First run, show terminal for pip install progress
         if system == "Windows": 
             subprocess.Popen(["cmd", "/c", str(start_script)], cwd=str(app_dir))
         else: 
