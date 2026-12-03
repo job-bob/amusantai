@@ -1,4 +1,5 @@
-name: Build All Amusant Apps
+# .github/workflows/build-windows-nuitka.yml
+name: Build Windows EXE with Nuitka
 
 on:
   push:
@@ -7,13 +8,10 @@ on:
 
 jobs:
   build:
-    strategy:
-      matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -21,22 +19,30 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Generate App Files
-        run: python build_amusant.py
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install nuitka
+          pip install -r requirements.txt
 
-      - name: Install PyInstaller
-        run: pip install pyinstaller
+      - name: Remove any .venv from the amusant folder
+        run: |
+          if (Test-Path amusant\.venv) { Remove-Item -Recurse -Force amusant\.venv }
+        shell: pwsh
 
-      - name: Build App (Windows)
-        if: matrix.os == 'windows-latest'
-        run: pyinstaller --noconfirm --onefile --noconsole --icon="amusant/assets/logo.ico" --name "amusant" --add-data "amusant;amusant" launcher.py
+      - name: Compile with Nuitka
+        run: |
+          python -m nuitka ^
+            --standalone ^
+            --onefile ^
+            --assume-yes-for-downloads ^
+            --windows-console-mode=force ^
+            --include-data-dir=amusant=amusant ^
+            --output-dir=build ^
+            launcher.py
 
-      - name: Build App (Mac/Linux)
-        if: matrix.os != 'windows-latest'
-        run: pyinstaller --noconfirm --onefile --icon="amusant/assets/logo.png" --name "amusant" --add-data "amusant:amusant" launcher.py
-
-      - name: Upload Executables
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: amusant-${{ matrix.os }}
-          path: dist/amusant*
+          name: amusant-windows-nuitka
+          path: build/launcher.exe
