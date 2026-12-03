@@ -24,6 +24,9 @@ jobs:
       - name: Generate App Files
         run: python build_amusant.py
 
+      - name: Extract App Files for Nuitka
+        run: python -c "import zipfile; zipfile.ZipFile('amusant.zip').extractall('.')"
+
       - name: Install Nuitka
         run: pip install nuitka zstandard ordered-set
 
@@ -36,14 +39,12 @@ jobs:
       - name: Build App (Mac)
         if: matrix.os == 'macos-latest'
         run: |
-          # Generate Mac .icns icon
           mkdir -p icon.iconset
           sips -z 128 128 amusant/assets/logo.png --out icon.iconset/icon_128x128.png > /dev/null
           sips -z 256 256 amusant/assets/logo.png --out icon.iconset/icon_128x128@2x.png > /dev/null
           sips -z 256 256 amusant/assets/logo.png --out icon.iconset/icon_256x256.png > /dev/null
           sips -z 512 512 amusant/assets/logo.png --out icon.iconset/icon_256x256@2x.png > /dev/null
           iconutil -c icns icon.iconset -o app.icns
-          # Compile Mac App
           python -m nuitka --standalone --macos-create-app-bundle --macos-app-icon=app.icns --include-data-dir=amusant=amusant --output-dir=dist launcher.py
           cd dist && zip -r amusant-mac.zip launcher.app
 
