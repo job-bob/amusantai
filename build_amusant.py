@@ -312,7 +312,7 @@ def build():
             zi.compress_type = zipfile.ZIP_DEFLATED
             if isinstance(data, str): data = data.encode("utf-8")
             zf.writestr(zi, data)
-    print(f"\n✨ amusant.zip is ready ✨\n")
+    print(f"\n amusant.zip is ready \n")
 
 if __name__ == "__main__":
     build()
